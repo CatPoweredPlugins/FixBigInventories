@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using ArchiSteamFarm.Collections;
 using ArchiSteamFarm.Core;
@@ -22,18 +23,18 @@ internal sealed class FixBigInventories : IGitHubPluginUpdates, IBotModules, IBo
 	public string RepositoryName => "CatPoweredPlugins/FixBigInventories";
 	public Version Version => typeof(FixBigInventories).Assembly.GetName().Version ?? throw new InvalidOperationException(nameof(Version));
 
-	public Task OnLoaded() {
+	public Task OnLoaded(CancellationToken cancellationToken = default) {
 		ASF.ArchiLogger.LogGenericInfo($"{Name} by Rudokhvist. This plugin is cat-powered!");
 
 		return Task.CompletedTask;
 	}
 
-	public async Task OnBotTradeOfferResults(Bot bot, IReadOnlyCollection<ParseTradeResult> tradeResults) {
+	public async Task OnBotTradeOfferResults(Bot bot, IReadOnlyCollection<ParseTradeResult> tradeResults, CancellationToken cancellationToken = default) {
 		if (EnabledBots.Contains(bot) && bot.IsConnectedAndLoggedOn) {
-			if (tradeResults.Any(static result => result is { Result: ParseTradeResult.EResult.Accepted, Confirmed: true })) {
+			if (tradeResults.Any(static result => result is { Result: ETradeResult.Accepted, Confirmed: true })) {
 				bool success = false;
 
-				await foreach (Asset item in bot.ArchiHandler.GetMyInventoryAsync().Where(static elem => elem.Type == EAssetType.SteamGems).ConfigureAwait(false)) {
+				await foreach (Asset item in bot.ArchiHandler.GetMyInventoryAsync(cancellationToken: cancellationToken).Where(static elem => elem.Type == EAssetType.SteamGems).WithCancellation(cancellationToken).ConfigureAwait(false)) {
 					bot.ArchiLogger.LogGenericInfo("Big inventory fix triggered");
 
 					if (item.Description?.MarketHashName == "753-Sack of Gems") {
@@ -56,7 +57,7 @@ internal sealed class FixBigInventories : IGitHubPluginUpdates, IBotModules, IBo
 		}
 	}
 
-	public Task OnBotInitModules(Bot bot, IReadOnlyDictionary<string, JsonElement>? additionalConfigProperties = null) {
+	public Task OnBotInitModules(Bot bot, IReadOnlyDictionary<string, JsonElement>? additionalConfigProperties = null, CancellationToken cancellationToken = default) {
 		if (additionalConfigProperties == null) {
 			return Task.CompletedTask;
 		}

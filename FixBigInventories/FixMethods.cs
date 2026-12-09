@@ -28,7 +28,7 @@ internal static class InventoryFixMethods {
 		bool response = await bot.ArchiWebHandler.UrlPostWithSession(
 			new Uri($"https://steamcommunity.com/profiles/{bot.SteamID}/ajaxexchangegoo"),
 			data: data,
-			session: ArchiWebHandler.ESession.Lowercase
+			session: EWebSessionFormat.Lowercase
 		).ConfigureAwait(false);
 
 		return response ? "Fixed inventory via gem packing" : null;
@@ -51,7 +51,7 @@ internal static class InventoryFixMethods {
 		bool response = await bot.ArchiWebHandler.UrlPostWithSession(
 			new Uri($"https://steamcommunity.com/profiles/{bot.SteamID}/ajaxexchangegoo"),
 			data: data,
-			session: ArchiWebHandler.ESession.Lowercase
+			session: EWebSessionFormat.Lowercase
 		).ConfigureAwait(false);
 
 		return response ? "Fixed inventory via gem unpacking" : null;
